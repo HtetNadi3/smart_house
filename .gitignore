@@ -1,0 +1,20 @@
+# Python environments and generated files
+.venv/
+__pycache__/
+*.py[cod]
+
+# JavaScript dependencies and builds
+node_modules/
+dist/
+build/
+
+# Local configuration and runtime data
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+
+# Biometric enrollment data — retain the directory placeholder only
+backend/known_faces/*
+!backend/known_faces/.gitkeep

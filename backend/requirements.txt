@@ -1,0 +1,13 @@
+fastapi>=0.115.0
+# face-recognition 1.3 imports pkg_resources, removed from newer setuptools releases.
+setuptools<81
+uvicorn[standard]>=0.30.0
+python-socketio>=5.11.0
+# Keep OpenCV on its NumPy-1-compatible release line; newer packages require
+# NumPy 2.x, while this project's dlib/face-recognition build requires NumPy 1.x.
+opencv-python>=4.10.0,<4.11
+face-recognition>=1.3.0
+# dlib 19.24.x (used by face-recognition) does not support NumPy 2.x yet.
+# NumPy 2 makes face enrollment fail with "Unsupported image type".
+numpy>=1.26.0,<2
+python-multipart>=0.0.9
