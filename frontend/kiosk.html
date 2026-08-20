@@ -1,3 +1,47 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Smart Door Kiosk</title><script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script><link rel="stylesheet" href="styles.css"></head>
-<body class="kiosk-page"><main class="kiosk"><p class="eyebrow">Smart Door</p><h1>Welcome</h1><div class="camera-wrap kiosk-camera"><video id="video" autoplay playsinline muted></video><div id="status" class="status neutral">Camera initializing…</div></div><button id="scanButton" class="primary-btn scan-btn">Scan Face to Unlock</button><p id="connection" class="connection">Connecting to local door server…</p></main><canvas id="captureCanvas" hidden></canvas><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Door Kiosk</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="kiosk-page">
+  <main class="kiosk-card">
+    <header class="kiosk-header">
+      <p class="eyebrow">Smart Door</p>
+      <h1>Welcome</h1>
+    </header>
+
+    <!-- ONLY the button shows at first -->
+    <div id="startContainer" class="start-container">
+      <button id="openCameraBtn" class="primary-btn open-cam-btn">
+        <span class="btn-camera-icon">📹</span> Open Camera
+      </button>
+    </div>
+
+    <!-- Camera frame is completely hidden initially -->
+    <div id="cameraWrap" class="camera-wrap kiosk-camera" style="display: none;">
+      <video id="video" autoplay playsinline muted></video>
+      <div id="status" class="status neutral">
+        <span class="status-icon">📷</span> Camera initializing…
+      </div>
+    </div>
+
+    <!-- Scan button hidden initially -->
+    <button id="scanButton" class="primary-btn scan-btn" style="display: none;">
+      <span class="btn-camera-icon">🔍</span> Scan Face to Unlock
+    </button>
+
+    <footer class="kiosk-footer">
+      <p id="connection" class="connection">
+        <span class="sensor-icon">⚡</span> Connecting to local door server…
+      </p>
+    </footer>
+  </main>
+
+  <canvas id="captureCanvas" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>

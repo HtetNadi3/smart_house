@@ -1,3 +1,97 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Smart Door Admin</title><script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script><link rel="stylesheet" href="styles.css"></head>
-<body><main class="dashboard"><header><div><p class="eyebrow">Private dashboard</p><h1>Smart Door Management</h1></div><p id="connection" class="connection">Connecting…</p></header><section class="dashboard-grid"><article class="panel"><h2>Remote Controls</h2><div class="control-grid"><button id="fenceButton" class="control-btn">Toggle Fence Door Lock</button><button id="ledButton" class="control-btn">Toggle Outside LED</button></div><h2>Live Sensors</h2><div class="sensor-grid"><div class="sensor"><span>Fence Door</span><strong id="fenceStatus">—</strong></div><div class="sensor"><span>Outside LED</span><strong id="ledStatus">—</strong></div><div class="sensor"><span>Light (LDR) Mode</span><strong id="modeStatus">—</strong></div><div class="sensor"><span>Motion (PIR)</span><strong id="motionStatus">—</strong></div></div></article><article class="panel"><h2>Register Owner</h2><div class="camera-wrap admin-camera"><video id="video" autoplay playsinline muted></video><div id="status" class="status neutral">Camera initializing…</div></div><label for="ownerName">Owner name</label><input id="ownerName" class="input" maxlength="64" placeholder="e.g. Alex"><button id="captureButton" class="primary-btn">Capture &amp; Register Owner</button><p id="ownerMessage" class="message"></p><h2>Registered Owners</h2><ul id="ownerList" class="owner-list"></ul></article></section></main><canvas id="captureCanvas" hidden></canvas><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Door Admin</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    
+    <!-- Structured Top Header -->
+    <header class="admin-header">
+      <div class="header-title">
+        <p class="eyebrow">Private Dashboard</p>
+        <h1>Smart Door Management</h1>
+      </div>
+      <div class="connection-status">
+        <span id="connection" class="connection">Server connected</span>
+      </div>
+    </header>
+
+    <!-- Balanced 2-Column Grid -->
+    <section class="dashboard-grid">
+      
+      <!-- Panel 1: Controls & Live Sensors -->
+      <article class="panel">
+        <h2>Remote Controls</h2>
+        <div class="control-grid">
+          <button id="fenceButton" class="control-btn">
+            <span class="btn-icon">🔒</span> Toggle Fence Lock
+          </button>
+          <button id="ledButton" class="control-btn">
+            <span class="btn-icon">💡</span> Toggle Outside LED
+          </button>
+        </div>
+
+        <h2>Live Sensors</h2>
+        <div class="sensor-grid">
+          <div class="sensor">
+            <span class="sensor-title"><span class="sensor-icon">🚪</span> Fence Door</span>
+            <strong id="fenceStatus">—</strong>
+          </div>
+          <div class="sensor">
+            <span class="sensor-title"><span class="sensor-icon">💡</span> Outside LED</span>
+            <strong id="ledStatus">—</strong>
+          </div>
+          <div class="sensor">
+            <span class="sensor-title"><span class="sensor-icon">🌙</span> Light (LDR) Mode</span>
+            <strong id="modeStatus">—</strong>
+          </div>
+          <div class="sensor">
+            <span class="sensor-title"><span class="sensor-icon">🏃</span> Motion (PIR)</span>
+            <strong id="motionStatus">—</strong>
+          </div>
+        </div>
+      </article>
+
+      <!-- Panel 2: Owner Registration & List -->
+      <article class="panel">
+        <h2>Register Owner</h2>
+
+        <!-- 1. Open Camera Button Container (Visible First) -->
+        <div id="startContainer" class="start-container">
+          <button id="openCameraBtn" class="primary-btn open-cam-btn" type="button">
+            <span class="btn-camera-icon">📹</span> Open Camera
+          </button>
+        </div>
+
+        <!-- 2. Camera Frame (Hidden by default) -->
+        <div id="cameraWrap" class="camera-wrap admin-camera" style="display: none;">
+          <video id="video" autoplay playsinline muted></video>
+          <div id="status" class="status neutral">Camera initializing…</div>
+        </div>
+
+        <!-- 3. Owner Registration Form (Hidden until camera opens) -->
+        <div id="registrationForm" class="form-group" style="display: none;">
+          <label for="ownerName">Owner Name</label>
+          <input id="ownerName" class="input" maxlength="64" placeholder="e.g. Alex">
+          <button id="captureButton" class="primary-btn">
+            <span class="btn-camera-icon">📸</span> Capture &amp; Register Owner
+          </button>
+        </div>
+        <p id="ownerMessage" class="message"></p>
+
+        <h2>Registered Owners</h2>
+        <ul id="ownerList" class="owner-list"></ul>
+      </article>
+
+    </section>
+  </main>
+
+  <canvas id="captureCanvas" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
