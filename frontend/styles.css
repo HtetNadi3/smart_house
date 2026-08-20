@@ -1,2 +1,381 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#e2e8f0;background:#020617;font-family:Inter,sans-serif}h1,h2,p{margin-top:0}h1{font-size:clamp(1.8rem,4vw,2.6rem)}h2{margin:0 0 1rem;font-size:1.15rem}.eyebrow{color:#22d3ee;font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.connection{color:#94a3b8;font-size:.88rem}.dashboard{max-width:1200px;margin:auto;padding:2rem}.dashboard header{display:flex;justify-content:space-between;gap:1rem;align-items:start}.dashboard-grid{display:grid;gap:1.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:1.25rem;border:1px solid #334155;border-radius:1rem;background:#0f172a}.camera-wrap{position:relative;overflow:hidden;border-radius:.75rem;background:#000;aspect-ratio:4/3}video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.admin-camera{margin-bottom:1rem}.status{position:absolute;right:1rem;bottom:1rem;left:1rem;padding:.75rem;border-radius:.55rem;text-align:center;font-weight:700;background:rgba(30,41,59,.9)}.scanning{background:rgba(8,145,178,.9)}.granted{background:rgba(5,150,105,.9)}.denied{background:rgba(220,38,38,.9)}button,.input{font:inherit;border-radius:.6rem;padding:.75rem 1rem}.primary-btn{width:100%;color:white;background:#0891b2;border:0;font-weight:700;cursor:pointer}.primary-btn:disabled{opacity:.6}.control-grid,.sensor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-bottom:1.5rem}.control-btn{color:#e2e8f0;border:1px solid #475569;background:#1e293b;cursor:pointer}.sensor{padding:.8rem;border-radius:.6rem;background:#1e293b}.sensor span{display:block;color:#94a3b8;font-size:.75rem}.sensor strong{color:#67e8f9}.input{width:100%;margin:.4rem 0 .75rem;color:white;border:1px solid #475569;background:#020617}.message{min-height:1.2em;color:#94a3b8;font-size:.9rem}.owner-list{padding:0;list-style:none}.owner-list li{display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid #334155}.delete-btn{color:#fca5a5;padding:0;border:0;background:transparent;cursor:pointer}.kiosk-page{display:grid;place-items:center;background:radial-gradient(circle at top,#164e63,#020617 55%)}.kiosk{width:min(94vw,900px);text-align:center}.kiosk-camera{box-shadow:0 20px 55px rgba(0,0,0,.45)}.scan-btn{margin-top:1.25rem;min-height:4rem;font-size:clamp(1.15rem,3vw,1.55rem)}.kiosk .connection{margin-top:1rem}@media(max-width:760px){.dashboard{padding:1rem}.dashboard header,.dashboard-grid{display:block}.panel{margin-bottom:1rem}.dashboard header .connection{margin-bottom:1rem}}
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #0f172a;
+  background-color: #e0f2fe;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page Layout Canvas */
+.kiosk-page,
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: 2.5rem 1.5rem;
+  background: radial-gradient(circle at 50% 30%, #bae6fd 0%, #e0f2fe 65%, #f0f9ff 100%);
+}
+
+/* Header Alignment */
+.admin-header {
+  width: 100%;
+  max-width: 1080px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 1.75rem;
+  padding: 0 0.5rem;
+}
+
+h1 {
+  margin: 0.2rem 0 0;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 1.5rem 0 1rem;
+}
+
+.panel h2:first-of-type {
+  margin-top: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #0284c7;
+  font-size: 0.725rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.connection {
+  margin: 0;
+  color: #0369a1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+/* 2-Column Main Layout Grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  width: 100%;
+  max-width: 1080px;
+  align-items: stretch;
+}
+
+/* Radiant Panel Cards */
+.kiosk-card,
+.panel {
+  position: relative;
+  width: 100%;
+  border-radius: 2rem;
+  background: #ffffff;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 
+    0 0 0 4px rgba(56, 189, 248, 0.2),
+    0 0 25px 8px rgba(56, 189, 248, 0.4),
+    0 10px 40px 12px rgba(96, 165, 250, 0.45),
+    0 25px 75px 25px rgba(186, 230, 253, 0.85);
+}
+
+.panel {
+  padding: 2.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Kiosk Main Card */
+.kiosk-card {
+  max-width: 640px;
+  padding: 3.25rem 2.25rem 3.5rem;
+  text-align: center;
+  margin: auto;
+}
+
+/* Remote Control Buttons */
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.15);
+}
+
+.btn-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.control-btn:hover {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+/* Live Sensors Grid Cards */
+.sensor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.sensor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  text-align: left;
+}
+
+.sensor-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.725rem;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sensor-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.sensor strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Form Layout Alignment */
+.form-group {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+label {
+  display: block;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Unified Form Controls */
+.input {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.9rem;
+  color: #0f172a;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input:focus {
+  border-color: #38bdf8;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+}
+
+/* Camera Frame */
+.camera-wrap {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 1.5rem;
+  background: #020617;
+  border: 1px solid #cbd5e1;
+  margin-bottom: 1.25rem;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+/* Status Overlay Badge */
+.status {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 0.55rem 1.15rem;
+  border-radius: 9999px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.status-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.status.neutral { background: rgba(255, 255, 255, 0.95); color: #334155; border: 1px solid #e2e8f0; }
+.status.scanning { background: rgba(224, 242, 254, 0.95); color: #0369a1; border: 1px solid #7dd3fc; }
+.status.granted { background: rgba(220, 252, 231, 0.95); color: #15803d; border: 1px solid #86efac; }
+.status.denied { background: rgba(254, 226, 226, 0.95); color: #b91c1c; border: 1px solid #fca5a5; }
+
+/* Primary Action Base Button */
+.primary-btn {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.85rem;
+  border: none;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Standalone Centered Pill Button for Kiosk View */
+.scan-btn {
+  width: fit-content;
+  max-width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0.85rem 2.25rem;
+  border-radius: 9999px;
+  margin-bottom: 1.5rem;
+}
+
+/* Full-width Form Button Matching Textbox */
+.form-group .primary-btn {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.btn-camera-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.primary-btn:hover {
+  background: #0369a1;
+}
+
+/* Owner List */
+.owner-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.owner-list li {
+  padding: 0.75rem 1.1rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.message {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  color: #0284c7;
+}
+
+/* Responsive Styles */
+@media (max-width: 850px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+}
+
+/* Clean start container without black background frame */
+.start-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2.5rem 0;
+  margin-bottom: 1rem;
+}
+
+.open-cam-btn {
+  width: fit-content;
+  padding: 0.85rem 2.25rem;
+  border-radius: 9999px;
+}

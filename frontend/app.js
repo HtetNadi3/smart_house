@@ -11,3 +11,85 @@ $("#fenceButton")?.addEventListener("click",()=>socket.emit("toggle_fence")); $(
 $("#captureButton")?.addEventListener("click",async()=>{const name=$("#ownerName").value.trim(),message=$("#ownerMessage"); if(!name||!video.videoWidth){message.textContent="Enter a name and allow camera access first.";return;} message.textContent="Registering owner…"; try {const response=await fetch(`${API_BASE}/api/owners/add`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,image:frameDataUrl()})}),data=await response.json().catch(()=>({})); message.textContent=response.ok?`${data.owner} registered.`:(data.detail||`Registration failed (${response.status}).`);if(response.ok){$("#ownerName").value="";renderOwners(data.owners);}}catch{message.textContent="Unable to reach the backend. Make sure it is running on port 8000.";}});
 $("#ownerList")?.addEventListener("click",async event=>{const name=event.target.dataset.owner;if(!name||!confirm(`Delete ${name}?`))return;const response=await fetch(`${API_BASE}/api/owners/delete?name=${encodeURIComponent(name)}`,{method:"DELETE"}),data=await response.json();if(response.ok)renderOwners(data.owners);else $("#ownerMessage").textContent=data.detail||"Delete failed.";});
 startCamera(); if(isAdmin)fetch(`${API_BASE}/api/owners/list`).then(r=>r.json()).then(({owners})=>renderOwners(owners)).catch(()=>{$("#ownerMessage").textContent="Backend is not running.";});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const openCameraBtn = document.getElementById("openCameraBtn");
+  const startContainer = document.getElementById("startContainer");
+  const cameraWrap = document.getElementById("cameraWrap");
+  const scanButton = document.getElementById("scanButton");
+  const video = document.getElementById("video");
+  const statusDiv = document.getElementById("status");
+
+  openCameraBtn.addEventListener("click", async () => {
+    // 1. Hide initial button container
+    startContainer.style.display = "none";
+
+    // 2. Unhide camera frame & scan button
+    cameraWrap.style.display = "block";
+    scanButton.style.display = "inline-flex";
+
+    // 3. Request media permissions and attach stream
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+
+      video.srcObject = stream;
+      await video.play();
+
+      if (statusDiv) {
+        statusDiv.className = "status neutral";
+        statusDiv.innerHTML = `<span class="status-icon">✅</span> Camera active`;
+      }
+    } catch (err) {
+      console.error("Camera access failed:", err);
+      if (statusDiv) {
+        statusDiv.className = "status denied";
+        statusDiv.innerHTML = `<span class="status-icon">⚠️</span> Camera permission denied`;
+      }
+    }
+  });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const openCameraBtn = document.getElementById("openCameraBtn");
+  const startContainer = document.getElementById("startContainer");
+  const cameraWrap = document.getElementById("cameraWrap");
+  const registrationForm = document.getElementById("registrationForm");
+  const video = document.getElementById("video");
+  const statusDiv = document.getElementById("status");
+
+  if (openCameraBtn) {
+    openCameraBtn.addEventListener("click", async () => {
+      // 1. Hide the initial button container
+      if (startContainer) startContainer.style.display = "none";
+
+      // 2. Reveal the camera stream frame & registration inputs
+      if (cameraWrap) cameraWrap.style.display = "block";
+      if (registrationForm) registrationForm.style.display = "flex";
+
+      // 3. Request webcam stream
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        if (statusDiv) {
+          statusDiv.className = "status neutral";
+          statusDiv.textContent = "Camera active";
+        }
+      } catch (err) {
+        console.error("Camera error:", err);
+        if (statusDiv) {
+          statusDiv.className = "status denied";
+          statusDiv.textContent = "Camera permission denied";
+        }
+      }
+    });
+  }
+});
