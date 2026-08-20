@@ -5,7 +5,7 @@ A local FastAPI + Socket.IO face-recognition server with two intentionally separ
 - `kiosk.html` is the public front-door display. It only shows the camera, scan button, and access status.
 - `admin.html` is the private owner dashboard for hardware controls, sensor readings, and owner enrollment/deletion.
 
-Owner images and their 128-dimensional face encodings are stored under `backend/known_faces/`. The encoding index is `encodings.json`. Set `ESP8266_IP` to use a real controller; without it, hardware state is safely simulated.
+Owner images and their 128-dimensional face encodings are stored under `backend/known_faces/`. The encoding index is `encodings.json`. Set `ESP01_IP` to use a real controller.
 
 ## Start
 
@@ -45,11 +45,11 @@ Owner images and their 128-dimensional face encodings are stored under `backend/
 
 ## ESP8266 wiring
 
-Set an optional controller base address before launching the backend:
+Flash `esp01_code.ino` after setting its Wi-Fi credentials. It provides `GET /fence`, `GET /led`, and `GET /status`; the ESP-01 IP is printed to Serial after it joins Wi-Fi. Then set the controller base address before launching the backend:
 
 ```powershell
-$env:ESP8266_IP = "192.168.1.77"
+$env:ESP01_IP = "http://192.168.1.77"
 uvicorn main:socket_app --host 0.0.0.0 --port 8000
 ```
 
-The controller calls `GET /open-fence`, `GET /close-fence`, and `GET /toggle-led`. Adapt these route names in `backend/hardware.py` to your firmware if needed.
+`ESP8266_IP` remains supported for existing deployments. An offline ESP-01 produces a dashboard error without changing the last confirmed state.
