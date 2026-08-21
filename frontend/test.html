@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <div>
+    <h1>LED Control</h1>
+    <button onclick="openLed()">On</button>
+    <button onclick="closeLed()">Off</button>
+  </div>
+
+  <div>
+    <h1>Fence Control</h1>
+    <button onclick="openFence()">Open</button>
+    <button onclick="closeFence()">Close</button>
+  </div>
+
+  <div>
+    <h1>Door Control</h1>
+    <button onclick="openDoor()">Open</button>
+    <button onclick="closeDoor()">Close</button>
+  </div>
+
+</body>
+<script>
+  const API_URL = 'http://192.168.250.191:8000'
+  function openLed() {
+    // http://192.168.250.191:8000/turnOn
+    // 'http://192.168.250.196/turnOn
+    fetch(`${API_URL}/test/turnOn`).then(response => { })
+  }
+  function closeLed() {
+    fetch(`${API_URL}/test/turnOff`).then(response => { })
+  }
+  function openFence() {
+    fetch(`${API_URL}/test/fence/on`).then(response => { })
+  }
+  function closeFence() {
+    fetch(`${API_URL}/test/fence/off`).then(response => { })
+  }
+  function openDoor() {
+    fetch(`${API_URL}/test/door/on`).then(response => { })
+  }
+  function closeDoor() {
+    fetch(`${API_URL}/test/door/off`).then(response => { })
+  }
+</script>
+
+</html>

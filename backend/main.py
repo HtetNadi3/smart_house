@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+import env
 from face_engine import FaceEngine
 from hardware import HardwareController
 
@@ -50,7 +51,7 @@ app = FastAPI(title="Smart Door API", lifespan=lifespan)
 # allow_credentials=True), and ensure handled errors are sent through CORS.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8080", "http://127.0.0.1:8080"],
+    allow_origins=env.ALLOWED_HOSTS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type"],
@@ -153,5 +154,30 @@ async def toggle_fence(_):
 async def toggle_led(_):
     return await toggle_and_broadcast(hardware.toggle_outside_led)
 
+import control_center
+
+@app.get("/test/turnOn")
+async def turn_on():
+    return await control_center.turn_on()
+
+@app.get("/test/turnOff")
+async def turn_off():
+    return await control_center.turn_off()
+
+@app.get("/test/fence/on")
+async def open_fence():
+    return await control_center.open_fence()
+
+@app.get("/test/fence/off")
+async def close_fence():
+    return await control_center.close_fence()
+
+@app.get("/test/door/on")
+async def open_door():
+    return await control_center.open_door()
+
+@app.get("/test/door/off")
+async def close_door():
+    return await control_center.close_door()
 
 socket_app = socketio.ASGIApp(sio, other_asgi_app=app)
