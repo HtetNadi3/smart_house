@@ -31,21 +31,6 @@ async function startCamera() {
     console.error(error);
   }
 }
-function updateHardware(data) {
-  [
-    ["#fenceStatus", data.fence_door],
-    ["#ledStatus", data.outside_led],
-    ["#modeStatus", data.mode],
-    ["#motionStatus", data.motion],
-  ].forEach(([id, value]) => {
-    const el = $(id);
-    if (el) el.textContent = value;
-  });
-  const message = $("#controlMessage");
-  if (message)
-    message.textContent =
-      data.error || (data.esp_configured ? "ESP-01 command confirmed." : "");
-}
 function renderOwners(owners) {
   if (!isAdmin) return;
   const list = $("#ownerList");
@@ -72,7 +57,6 @@ socket.on("connect", () => {
 socket.on("disconnect", () => {
   $("#connection").textContent = "Server disconnected";
 });
-socket.on("hardware_status", updateHardware);
 socket.on("owners", ({ owners }) => renderOwners(owners));
 socket.on("recognition_result", (result) => {
   const button = $("#scanButton");
@@ -85,21 +69,6 @@ $("#scanButton")?.addEventListener("click", () => {
   setStatus("Scanning…", "scanning");
   socket.emit("scan_frame", { image: frameDataUrl() });
 });
-function requestHardwareToggle(eventName, buttonSelector) {
-  const button = $(buttonSelector);
-  if (!button) return;
-  button.disabled = true;
-  socket.emit(eventName, (state) => {
-    button.disabled = false;
-    if (state) updateHardware(state);
-  });
-}
-$("#fenceButton")?.addEventListener("click", () =>
-  requestHardwareToggle("toggle_fence", "#fenceButton"),
-);
-$("#ledButton")?.addEventListener("click", () =>
-  requestHardwareToggle("toggle_led", "#ledButton"),
-);
 $("#captureButton")?.addEventListener("click", async () => {
   const name = $("#ownerName").value.trim(),
     message = $("#ownerMessage");
