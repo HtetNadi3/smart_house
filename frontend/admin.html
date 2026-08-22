@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 
-<body>
+<body class="admin-page">
+  <button id="themeToggle" class="theme-toggle" type="button">🌙 Dark</button>
+  <div id="toastContainer"></div>
   <main class="dashboard">
     <header>
       <div>
@@ -21,16 +23,48 @@
     <section class="dashboard-grid">
       <article class="panel">
         <h2>Register Owner</h2>
-        <div class="camera-wrap admin-camera"><video id="video" autoplay playsinline muted></video>
-          <div id="status" class="status neutral">Camera initializing…</div>
-        </div><label for="ownerName">Owner name</label><input id="ownerName" class="input" maxlength="64"
-          placeholder="e.g. Alex"><button id="captureButton" class="primary-btn">Capture &amp; Register Owner</button>
+        <div class="voice-row">
+          <label for="voiceSelect">Announcer voice</label>
+          <select id="voiceSelect"></select>
+        </div>
+        <div class="camera-wrap admin-camera">
+          <video id="video" autoplay playsinline muted></video>
+          <div id="cameraPlaceholder" class="camera-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M23 7l-7 5 7 5V7z" />
+              <rect x="1" y="5" width="15" height="14" rx="2" />
+            </svg>
+            <p>Camera is off</p>
+            <button id="openCameraButton" class="open-camera-btn" type="button">Open Camera</button>
+          </div>
+          <div id="status" class="status hidden neutral">Camera initializing…</div>
+        </div>
+        <div id="capturePreview" class="capture-preview"></div>
+        <label for="ownerName">Owner name</label>
+        <input id="ownerName" class="input" maxlength="64" placeholder="e.g. Alex">
+        <button id="captureButton" class="primary-btn">Capture &amp; Register Owner</button>
         <p id="ownerMessage" class="message"></p>
         <h2>Registered Owners</h2>
         <ul id="ownerList" class="owner-list"></ul>
       </article>
+      <article class="panel">
+        <h2>Recent Activity</h2>
+        <ul id="activityLog" class="owner-list log-list"></ul>
+      </article>
     </section>
-  </main><canvas id="captureCanvas" hidden></canvas>
+  </main>
+  <canvas id="captureCanvas" hidden></canvas>
+
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <p id="confirmModalText">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="confirmNo" class="btn-secondary" type="button">Cancel</button>
+        <button id="confirmYes" class="primary-btn" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 
