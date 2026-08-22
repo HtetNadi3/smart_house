@@ -4,12 +4,12 @@ from __future__ import annotations
 import asyncio, base64, binascii, logging
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
+import httpx
 import cv2, numpy as np, socketio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-import env
 from face_engine import FaceEngine
 from hardware import HardwareController
 
@@ -49,12 +49,13 @@ app = FastAPI(title="Smart Door API", lifespan=lifespan)
 # The browser UI is served separately on port 8080.  Use explicit origins so
 # credentialed browser requests are valid too ("*" cannot be paired with
 # allow_credentials=True), and ensure handled errors are sent through CORS.
+import env
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=env.ALLOWED_HOSTS,
-    allow_credentials=True,
+    allow_origins=["*"],
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["*"],
 )
 
 
@@ -154,30 +155,47 @@ async def toggle_fence(_):
 async def toggle_led(_):
     return await toggle_and_broadcast(hardware.toggle_outside_led)
 
+
 import control_center
+
 
 @app.get("/test/turnOn")
 async def turn_on():
     return await control_center.turn_on()
 
+
 @app.get("/test/turnOff")
 async def turn_off():
     return await control_center.turn_off()
+
 
 @app.get("/test/fence/on")
 async def open_fence():
     return await control_center.open_fence()
 
+
 @app.get("/test/fence/off")
 async def close_fence():
     return await control_center.close_fence()
+
 
 @app.get("/test/door/on")
 async def open_door():
     return await control_center.open_door()
 
+
 @app.get("/test/door/off")
 async def close_door():
     return await control_center.close_door()
+
+@app.get("/test/reset")
+async def reset():
+    return await control_center.reset()
+
+
+@app.exception_handler(httpx.ReadTimeout)
+async def handle_read_timeout(request, exc):
+    return JSONResponse(status_code=408, content={"detail": "Request timeout"})
+
 
 socket_app = socketio.ASGIApp(sio, other_asgi_app=app)

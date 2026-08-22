@@ -9,6 +9,10 @@
 
 <body>
   <div>
+    <h1>Reset</h1>
+    <button onclick="reset()">Reset</button>
+  </div>
+  <div>
     <h1>LED Control</h1>
     <button onclick="openLed()">On</button>
     <button onclick="closeLed()">Off</button>
@@ -28,26 +32,58 @@
 
 </body>
 <script>
-  const API_URL = 'http://192.168.250.191:8000'
+  const API_URL = 'http://192.168.100.109:8000'
   function openLed() {
     // http://192.168.250.191:8000/turnOn
     // 'http://192.168.250.196/turnOn
-    fetch(`${API_URL}/test/turnOn`).then(response => { })
+    fetch(`${API_URL}/test/turnOn`).then(response => {
+      console.log(response.json())
+    }).catch(error => {
+      console.error('Error:', error);
+    })
   }
   function closeLed() {
-    fetch(`${API_URL}/test/turnOff`).then(response => { })
+    fetch(`${API_URL}/test/turnOff`).then(response => {
+      console.log(response.json())
+    }).catch(error => {
+      console.error('Error:', error);
+    })
   }
   function openFence() {
-    fetch(`${API_URL}/test/fence/on`).then(response => { })
+    fetch(`${API_URL}/test/fence/on`).then(response => {
+      console.log(response.json())
+    }).catch(error => {
+      console.error('Error:', error);
+    })
   }
   function closeFence() {
-    fetch(`${API_URL}/test/fence/off`).then(response => { })
+    fetch(`${API_URL}/test/fence/off`).then(response => {
+      console.log(response.json())
+    }).catch(error => {
+      console.error('Error:', error);
+    })
   }
   function openDoor() {
-    fetch(`${API_URL}/test/door/on`).then(response => { })
+    fetch(`${API_URL}/test/door/on`).then(response => {
+      console.log(response.json())
+    }).catch(error => {
+      console.error('Error:', error);
+    });
   }
   function closeDoor() {
-    fetch(`${API_URL}/test/door/off`).then(response => { })
+    fetch(`${API_URL}/test/door/off`).then(response => {
+      console.log(response.json())
+    }).catch(error => {
+      console.error('Error:', error);
+    });
+  }
+
+  function reset() {
+    fetch(`${API_URL}/test/reset`).then(response => {
+      console.log(response.json())
+    }).catch(error => {
+      console.error('Error:', error);
+    });
   }
 </script>
 

@@ -1,10 +1,31 @@
-const API_BASE = "http://localhost:8000",
+const API_BASE = "http://192.168.100.109:8000",
   $ = (s) => document.querySelector(s),
   video = $("#video"),
   canvas = $("#captureCanvas"),
   statusBox = $("#status"),
   socket = io(API_BASE),
   isAdmin = Boolean($("#ownerList"));
+
+const API_URL = "http://192.168.100.109:8000";
+
+function openDoor() {
+  fetch(`${API_URL}/test/door/on`)
+    .then((response) => {
+      console.log(response.json());
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+    });
+}
+function closeDoor() {
+  fetch(`${API_URL}/test/door/off`)
+    .then((response) => {
+      console.log(response.json());
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+    });
+}
 
 /* ================= Theme ================= */
 const THEME_KEY = "smartdoor_theme";
@@ -17,7 +38,8 @@ function applyTheme(theme) {
   applyTheme(localStorage.getItem(THEME_KEY) || "light");
 })();
 $("#themeToggle")?.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  const next =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem(THEME_KEY, next);
   applyTheme(next);
 });
@@ -41,12 +63,17 @@ function showToast(text, kind = "neutral") {
 let audioCtx = null;
 function beep(freq = 440, duration = 150, type = "sine") {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    audioCtx =
+      audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator(),
+      gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration / 1000);
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      audioCtx.currentTime + duration / 1000,
+    );
     osc.connect(gain).connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + duration / 1000);
@@ -54,9 +81,15 @@ function beep(freq = 440, duration = 150, type = "sine") {
 }
 const sound = {
   click: () => beep(700, 90, "sine"),
-  granted: () => { beep(660, 120); setTimeout(() => beep(880, 160), 130); },
+  granted: () => {
+    beep(660, 120);
+    setTimeout(() => beep(880, 160), 130);
+  },
   denied: () => beep(220, 220, "square"),
-  success: () => { beep(520, 100); setTimeout(() => beep(780, 180), 110); },
+  success: () => {
+    beep(520, 100);
+    setTimeout(() => beep(780, 180), 110);
+  },
 };
 
 /* ================= Voice (speech synthesis) ================= */
@@ -64,11 +97,23 @@ const VOICE_KEY = "smartdoor_voice";
 let preferredVoice = null;
 function pickFemaleVoice(voices) {
   const femaleHints = [
-    "female", "zira", "samantha", "victoria", "susan", "karen",
-    "moira", "tessa", "fiona", "aria", "jenny", "google us english",
+    "female",
+    "zira",
+    "samantha",
+    "victoria",
+    "susan",
+    "karen",
+    "moira",
+    "tessa",
+    "fiona",
+    "aria",
+    "jenny",
+    "google us english",
   ];
   return (
-    voices.find((v) => femaleHints.some((h) => v.name.toLowerCase().includes(h))) ||
+    voices.find((v) =>
+      femaleHints.some((h) => v.name.toLowerCase().includes(h)),
+    ) ||
     voices.find((v) => v.lang.startsWith("en")) ||
     voices[0]
   );
@@ -98,7 +143,8 @@ if ("speechSynthesis" in window) {
 }
 $("#voiceSelect")?.addEventListener("change", (e) => {
   const voices = window.speechSynthesis.getVoices();
-  preferredVoice = voices.find((v) => v.name === e.target.value) || preferredVoice;
+  preferredVoice =
+    voices.find((v) => v.name === e.target.value) || preferredVoice;
   localStorage.setItem(VOICE_KEY, preferredVoice?.name || "");
   speak("This is how I sound");
 });
@@ -128,7 +174,11 @@ async function startCamera() {
   if (openCameraButton) openCameraButton.disabled = true;
   try {
     video.srcObject = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      video: {
+        facingMode: "user",
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+      },
       audio: false,
     });
     $("#cameraPlaceholder")?.classList.add("hidden");
@@ -176,7 +226,11 @@ function countdown(seconds, kind = "scanning") {
 /* ================= Owner photo cache (local to this browser only) ================= */
 const PHOTO_KEY = "smartdoor_owner_photos";
 function getOwnerPhotos() {
-  try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || "{}"); } catch { return {}; }
+  try {
+    return JSON.parse(localStorage.getItem(PHOTO_KEY) || "{}");
+  } catch {
+    return {};
+  }
 }
 function saveOwnerPhoto(name, dataUrl) {
   const photos = getOwnerPhotos();
@@ -192,7 +246,8 @@ function removeOwnerPhoto(name) {
 /* ================= Owner list ================= */
 function renderOwners(owners) {
   if (!isAdmin) return;
-  const list = $("#ownerList"), photos = getOwnerPhotos();
+  const list = $("#ownerList"),
+    photos = getOwnerPhotos();
   list.replaceChildren();
   if (!owners.length) {
     list.textContent = "No owners registered yet.";
@@ -229,7 +284,11 @@ function renderOwners(owners) {
 /* ================= Activity log (local to this browser only) ================= */
 const LOG_KEY = "smartdoor_activity_log";
 function getLog() {
-  try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch { return []; }
+  try {
+    return JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+  } catch {
+    return [];
+  }
 }
 function pushLog(entry) {
   const log = [entry, ...getLog()].slice(0, 20);
@@ -250,7 +309,8 @@ function renderLog() {
       nameSpan = document.createElement("span"),
       timeSpan = document.createElement("span");
     item.className = `log-item ${entry.authorized ? "granted" : "denied"}`;
-    nameSpan.textContent = entry.name || (entry.authorized ? "Unknown" : "Denied attempt");
+    nameSpan.textContent =
+      entry.name || (entry.authorized ? "Unknown" : "Denied attempt");
     timeSpan.className = "log-time";
     timeSpan.textContent = new Date(entry.time).toLocaleTimeString();
     item.append(nameSpan, timeSpan);
@@ -260,8 +320,11 @@ function renderLog() {
 renderLog();
 
 /* ================= Lockout after repeated failures ================= */
-let failCount = 0, lockedUntil = 0;
-function isLocked() { return Date.now() < lockedUntil; }
+let failCount = 0,
+  lockedUntil = 0;
+function isLocked() {
+  return Date.now() < lockedUntil;
+}
 function registerFailure() {
   failCount += 1;
   if (failCount >= 3) {
@@ -276,7 +339,10 @@ function lockCountdown() {
   const tick = () => {
     const remaining = Math.ceil((lockedUntil - Date.now()) / 1000);
     if (remaining <= 0) {
-      setStatus(video.videoWidth ? "Ready to scan" : "Camera is not ready", "neutral");
+      setStatus(
+        video.videoWidth ? "Ready to scan" : "Camera is not ready",
+        "neutral",
+      );
       if (scanButton && video.videoWidth) scanButton.disabled = false;
       return;
     }
@@ -293,35 +359,50 @@ function openConfirmModal(text) {
     if (!modal) return resolve(window.confirm(text));
     $("#confirmModalText").textContent = text;
     modal.classList.remove("hidden");
-    const confirmYes = $("#confirmYes"), confirmNo = $("#confirmNo");
+    const confirmYes = $("#confirmYes"),
+      confirmNo = $("#confirmNo");
     const cleanup = (result) => {
       modal.classList.add("hidden");
       confirmYes.removeEventListener("click", onYes);
       confirmNo.removeEventListener("click", onNo);
       resolve(result);
     };
-    const onYes = () => cleanup(true), onNo = () => cleanup(false);
+    const onYes = () => cleanup(true),
+      onNo = () => cleanup(false);
     confirmYes.addEventListener("click", onYes);
     confirmNo.addEventListener("click", onNo);
   });
 }
 
 /* ================= Socket events ================= */
-socket.on("connect", () => { $("#connection").textContent = "Server connected"; });
-socket.on("disconnect", () => { $("#connection").textContent = "Server disconnected"; });
+socket.on("connect", () => {
+  $("#connection").textContent = "Server connected";
+});
+socket.on("disconnect", () => {
+  $("#connection").textContent = "Server disconnected";
+});
 socket.on("owners", ({ owners }) => renderOwners(owners));
 
 let scanTimeoutId = null;
 socket.on("recognition_result", (result) => {
   clearTimeout(scanTimeoutId);
   const button = $("#scanButton");
-  pushLog({ time: Date.now(), name: result.name, authorized: result.authorized });
+  pushLog({
+    time: Date.now(),
+    name: result.name,
+    authorized: result.authorized,
+  });
   if (result.authorized) {
     failCount = 0;
     setStatus(`Welcome Home, ${result.name || "there"}`, "granted");
     speak(`Welcome home, ${result.name || "there"}`);
     sound.granted();
-    setTimeout(stopCamera, 2000);
+
+    // opening the door
+    openDoor();
+    // closing the door
+
+    setTimeout(stopCamera, 3000);
   } else {
     if (button) button.disabled = false;
     setStatus(result.message, "denied");
@@ -352,12 +433,14 @@ $("#scanButton")?.addEventListener("click", async () => {
 
 /* ================= Register owner (with capture burst + preview) ================= */
 $("#captureButton")?.addEventListener("click", async () => {
-  const name = $("#ownerName").value.trim(), message = $("#ownerMessage");
+  const name = $("#ownerName").value.trim(),
+    message = $("#ownerMessage");
   if (!name || !video.videoWidth) {
     message.textContent = "Enter a name and allow camera access first.";
     return;
   }
-  const captureButton = $("#captureButton"), originalLabel = captureButton.textContent;
+  const captureButton = $("#captureButton"),
+    originalLabel = captureButton.textContent;
   captureButton.disabled = true;
   captureButton.classList.add("is-loading");
   captureButton.textContent = "Capturing…";
@@ -386,7 +469,11 @@ $("#captureButton")?.addEventListener("click", async () => {
     const response = await fetch(`${API_BASE}/api/owners/add`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, image: shots[shots.length - 1], images: shots }),
+        body: JSON.stringify({
+          name,
+          image: shots[shots.length - 1],
+          images: shots,
+        }),
       }),
       data = await response.json().catch(() => ({}));
     message.textContent = response.ok
@@ -400,12 +487,13 @@ $("#captureButton")?.addEventListener("click", async () => {
       sound.success();
       showToast(`${data.owner} registered successfully`, "granted");
       if (preview) preview.replaceChildren();
-      setTimeout(stopCamera, 2000);
+      setTimeout(stopCamera, 3000);
     } else {
       showToast(message.textContent, "denied");
     }
   } catch {
-    message.textContent = "Unable to reach the backend. Make sure it is running on port 8000.";
+    message.textContent =
+      "Unable to reach the backend. Make sure it is running on port 8000.";
     showToast(message.textContent, "denied");
   } finally {
     captureButton.disabled = false;
@@ -439,4 +527,6 @@ if (isAdmin)
   fetch(`${API_BASE}/api/owners/list`)
     .then((r) => r.json())
     .then(({ owners }) => renderOwners(owners))
-    .catch(() => { $("#ownerMessage").textContent = "Backend is not running."; });
+    .catch(() => {
+      $("#ownerMessage").textContent = "Backend is not running.";
+    });
