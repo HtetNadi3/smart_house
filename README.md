@@ -26,8 +26,7 @@ Owner images and their 128-dimensional face encodings are stored under `backend/
 
    ```powershell
    cd .\backend
-   uvicorn main:socket_app --host 0.0.0.0 --port 8000 --reload
-   ```
+c   ```
 
 4. Serve the frontend in a second terminal (camera access works on `localhost`):
 

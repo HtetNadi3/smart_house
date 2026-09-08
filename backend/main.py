@@ -188,6 +188,7 @@ async def open_door():
 async def close_door():
     return await control_center.close_door()
 
+
 @app.get("/test/reset")
 async def reset():
     return await control_center.reset()

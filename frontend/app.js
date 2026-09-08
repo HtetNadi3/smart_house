@@ -1,12 +1,13 @@
-const API_BASE = "http://192.168.100.109:8000",
+const API_BASE = "http://192.168.43.46:8000",
+// const API_BASE = "https://x55v9p8w-8000.inc1.devtunnels.ms",
+
   $ = (s) => document.querySelector(s),
-  video = $("#video"),
   canvas = $("#captureCanvas"),
   statusBox = $("#status"),
   socket = io(API_BASE),
   isAdmin = Boolean($("#ownerList"));
 
-const API_URL = "http://192.168.100.109:8000";
+const API_URL = API_BASE;
 
 function openDoor() {
   fetch(`${API_URL}/test/door/on`)
