@@ -49,6 +49,15 @@
       </article>
       <article class="panel">
         <h2>Recent Activity</h2>
+        <article class="panel">
+          <h2>Recent Activity</h2>
+          <div class="log-filters" id="logFilters">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="granted">Owners</button>
+            <button type="button" class="filter-btn" data-filter="denied">Strangers</button>
+          </div>
+          <ul id="activityLog" class="owner-list log-list"></ul>
+        </article>
         <ul id="activityLog" class="owner-list log-list"></ul>
       </article>
     </section>
@@ -62,6 +71,13 @@
         <button id="confirmNo" class="btn-secondary" type="button">Cancel</button>
         <button id="confirmYes" class="primary-btn" type="button">Delete</button>
       </div>
+    </div>
+  </div>
+
+  <div id="imageModal" class="modal-overlay hidden">
+    <div class="modal-card image-modal-card">
+      <button id="imageModalClose" class="btn-secondary" type="button">Close</button>
+      <img id="modalImage" src="" alt="Full size preview">
     </div>
   </div>
 

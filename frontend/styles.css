@@ -250,7 +250,10 @@ button, .input { font: inherit; border-radius: .6rem; padding: .75rem 1rem }
   transform: scaleX(-1);
   border: 1px solid var(--border);
   flex-shrink: 0;
+  cursor: zoom-in;
+  transition: transform .15s ease;
 }
+.owner-thumb:hover { transform: scaleX(-1) scale(1.08) }
 .owner-thumb-fallback {
   display: flex; align-items: center; justify-content: center;
   transform: none;
@@ -259,6 +262,19 @@ button, .input { font: inherit; border-radius: .6rem; padding: .75rem 1rem }
   font-weight: 700;
   font-size: .85rem;
 }
+
+.log-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  transform: none;
+  cursor: zoom-in;
+  transition: transform .15s ease;
+}
+.log-thumb:hover { transform: scale(1.08) }
 
 .delete-btn {
   color: var(--danger); padding: .3rem .6rem; border: 0; background: transparent; cursor: pointer; font-weight: 600;
@@ -327,6 +343,55 @@ button, .input { font: inherit; border-radius: .6rem; padding: .75rem 1rem }
 .modal-card p { color: var(--text); font-weight: 600; margin-bottom: 1.25rem }
 .modal-actions { display: flex; gap: .75rem }
 .modal-actions button { flex: 1 }
+
+/* ---------- Image preview modal ---------- */
+.image-modal-card {
+  width: auto;
+  max-width: 90vw;
+  max-height: 90vh;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  overflow: hidden;
+}
+.image-modal-card #imageModalClose {
+  align-self: flex-end;
+}
+#modalImage {
+  max-width: 80vw;
+  max-height: 75vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: .6rem;
+  display: block;
+}
+
+/* ---------- Activity log filters ---------- */
+.log-filters {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+.filter-btn {
+  flex: 1;
+  padding: .4rem .6rem;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.filter-btn:hover { border-color: var(--accent) }
+.filter-btn.active {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
 
 /* ---------- Kiosk page ---------- */
 .kiosk-page {

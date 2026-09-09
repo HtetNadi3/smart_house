@@ -137,6 +137,10 @@ async def scan_frame(sid, payload):
             result["message"] += (
                 " — fence unlocked" if state["ok"] else " — fence command failed"
             )
+        else:
+            ok, buf = cv2.imencode(".jpg", frame)
+            if ok:
+                result["snapshot"] = "data:image/jpeg;base64," + base64.b64encode(buf).decode()
         await sio.emit("recognition_result", result, to=sid)
     except (ValueError, TypeError, binascii.Error):
         await sio.emit(

@@ -1,5 +1,7 @@
-const API_BASE = "http://192.168.43.46:8000",
-// const API_BASE = "https://x55v9p8w-8000.inc1.devtunnels.ms",
+// const API_BASE = "http://192.168.43.46:8000",
+// const API_BASE = "http://192.168.250.95:8000",
+const API_BASE = "http://10.224.136.186:8000",
+  // const API_BASE = "https://x55v9p8w-8000.inc1.devtunnels.ms",
 
   $ = (s) => document.querySelector(s),
   canvas = $("#captureCanvas"),
@@ -265,6 +267,8 @@ function renderOwners(owners) {
       img.src = photos[name];
       img.alt = name;
       img.className = "owner-thumb";
+      // img.style.cursor = "zoom-in";
+      img.addEventListener("click", () => openImageModal(photos[name]));
       identity.append(img);
     } else {
       const avatar = document.createElement("span");
@@ -283,7 +287,9 @@ function renderOwners(owners) {
 }
 
 /* ================= Activity log (local to this browser only) ================= */
+let activeLogFilter = "all";
 const LOG_KEY = "smartdoor_activity_log";
+
 function getLog() {
   try {
     return JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
@@ -299,7 +305,13 @@ function pushLog(entry) {
 function renderLog() {
   const list = $("#activityLog");
   if (!list) return;
-  const log = getLog();
+  const log = getLog().filter((entry) => {
+    if (activeLogFilter === "all") return true;
+    if (activeLogFilter === "granted") return entry.authorized;
+    if (activeLogFilter === "denied") return !entry.authorized;
+    return true;
+  });
+
   list.replaceChildren();
   if (!log.length) {
     list.textContent = "No activity yet.";
@@ -307,18 +319,46 @@ function renderLog() {
   }
   log.forEach((entry) => {
     const item = document.createElement("li"),
+      identity = document.createElement("div"),
       nameSpan = document.createElement("span"),
       timeSpan = document.createElement("span");
     item.className = `log-item ${entry.authorized ? "granted" : "denied"}`;
+    identity.className = "owner-identity";
+
+    if (!entry.authorized && entry.snapshot) {
+      const img = document.createElement("img");
+      img.src = entry.snapshot;
+      img.alt = "stranger";
+      img.className = "log-thumb";
+      // img.style.cursor = "zoom-in";
+      img.addEventListener("click", () => openImageModal(entry.snapshot));
+      identity.append(img);
+    }
+
     nameSpan.textContent =
       entry.name || (entry.authorized ? "Unknown" : "Denied attempt");
     timeSpan.className = "log-time";
-    timeSpan.textContent = new Date(entry.time).toLocaleTimeString();
-    item.append(nameSpan, timeSpan);
+    timeSpan.textContent = new Date(entry.time).toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    item.append(identity, nameSpan, timeSpan);
     list.append(item);
   });
 }
 renderLog();
+
+$("#logFilters")?.addEventListener("click", (event) => {
+  const btn = event.target.closest(".filter-btn");
+  if (!btn) return;
+  activeLogFilter = btn.dataset.filter;
+  $("#logFilters")
+    .querySelectorAll(".filter-btn")
+    .forEach((b) => b.classList.toggle("active", b === btn));
+  renderLog();
+});
 
 /* ================= Lockout after repeated failures ================= */
 let failCount = 0,
@@ -375,6 +415,19 @@ function openConfirmModal(text) {
   });
 }
 
+function openImageModal(src) {
+  const modal = $("#imageModal");
+  if (!modal) return;
+  $("#modalImage").src = src;
+  modal.classList.remove("hidden");
+}
+$("#imageModalClose")?.addEventListener("click", () => {
+  $("#imageModal").classList.add("hidden");
+});
+$("#imageModal")?.addEventListener("click", (e) => {
+  if (e.target.id === "imageModal") $("#imageModal").classList.add("hidden");
+});
+
 /* ================= Socket events ================= */
 socket.on("connect", () => {
   $("#connection").textContent = "Server connected";
@@ -392,6 +445,7 @@ socket.on("recognition_result", (result) => {
     time: Date.now(),
     name: result.name,
     authorized: result.authorized,
+    snapshot: result.snapshot || null,
   });
   if (result.authorized) {
     failCount = 0;
